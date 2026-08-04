@@ -1,0 +1,6 @@
+{
+  "name": "Bidding Wars",
+  "description": "Local bidding & marketplace platform with secure escrow, verified sellers, real-time negotiations, and distance filtering.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
