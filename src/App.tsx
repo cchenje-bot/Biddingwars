@@ -17,6 +17,7 @@ import { BulkActionsBar } from './components/BulkActionsBar';
 import { ItemComparisonModal } from './components/ItemComparisonModal';
 import { AutoBidManagerModal } from './components/AutoBidManagerModal';
 import { OnboardingTourModal } from './components/OnboardingTourModal';
+import { AuthModal } from './components/AuthModal';
 import { PushToast } from './components/PushToast';
 import { Gavel, Search, RotateCcw, Plus, Lock, ShieldCheck, MapPin, ShieldAlert } from 'lucide-react';
 
@@ -125,6 +126,7 @@ function MainAppContent() {
       <MessagingDrawer />
       <SellerVerificationModal />
       <UserProfileModal />
+      <AuthModal />
       <LocalMapModal />
       <SafetyCenterModal />
       <ItemComparisonModal />

@@ -133,6 +133,18 @@ interface AppContextType {
   setIsSafetyModalOpen: (open: boolean) => void;
   isTourOpen: boolean;
   setIsTourOpen: (open: boolean) => void;
+  isAuthModalOpen: boolean;
+  setIsAuthModalOpen: (open: boolean) => void;
+
+  // Account Auth & Member Profile Management
+  loginWithProvider: (provider: 'google' | 'facebook' | 'email', email?: string, name?: string) => void;
+  updateUserProfile: (updates: Partial<UserProfile>) => void;
+  submitIdVerificationDoc: (data: { 
+    idType: 'Passport' | 'Driver License' | 'National ID' | 'Voter Card'; 
+    idNumber: string; 
+    frontDocUrl?: string; 
+    backDocUrl?: string; 
+  }) => void;
 
   // Seller Verification Submit
   submitVerificationDocs: (docs: { idDoc: boolean; addressDoc: boolean; phoneOtp: boolean }) => void;
@@ -321,6 +333,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isMapModalOpen, setIsMapModalOpen] = useState<boolean>(false);
   const [isSafetyModalOpen, setIsSafetyModalOpen] = useState<boolean>(false);
   const [isAutoBidManagerOpen, setIsAutoBidManagerOpen] = useState<boolean>(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
   const [isTourOpen, setIsTourOpen] = useState<boolean>(() => {
     const tourCompleted = localStorage.getItem('bw_onboarding_completed');
     return tourCompleted !== 'true';
@@ -1322,6 +1335,111 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const unreadNotificationCount = notifications.filter(n => !n.read).length;
 
+  // Account Auth (Google, Facebook, Email)
+  const loginWithProvider = (provider: 'google' | 'facebook' | 'email', customEmail?: string, customName?: string) => {
+    let email = customEmail || currentUser.email || 'user@biddingwars.com';
+    let name = customName || currentUser.name || 'Bidding Member';
+    let avatar = currentUser.avatar;
+
+    if (provider === 'google') {
+      name = customName || 'Alex Chen (Google User)';
+      email = customEmail || 'alex.chen.google@gmail.com';
+      avatar = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=250';
+    } else if (provider === 'facebook') {
+      name = customName || 'Alex Chen (Facebook User)';
+      email = customEmail || 'alex.chen.fb@facebook.com';
+      avatar = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=250';
+    }
+
+    const updatedUser: UserProfile = {
+      ...currentUser,
+      name,
+      email,
+      avatar,
+      authProvider: provider,
+      contactDetails: {
+        ...currentUser.contactDetails,
+        email,
+        phone: currentUser.contactDetails?.phone || '+263 77 123 4567',
+        preferredContactMethod: currentUser.contactDetails?.preferredContactMethod || 'WhatsApp'
+      }
+    };
+
+    setCurrentUser(updatedUser);
+    setSelectedUserProfile(updatedUser);
+    setIsAuthModalOpen(false);
+
+    showToast({
+      type: 'verification',
+      title: `Welcome, ${name}! 👋`,
+      message: `Successfully authenticated via ${provider.toUpperCase()}. Profile ready.`
+    });
+  };
+
+  // Update User Profile
+  const updateUserProfile = (updates: Partial<UserProfile>) => {
+    setCurrentUser(prev => {
+      const updated = {
+        ...prev,
+        ...updates,
+        location: {
+          ...prev.location,
+          ...(updates.location || {})
+        },
+        contactDetails: {
+          ...prev.contactDetails,
+          ...(updates.contactDetails || {})
+        }
+      };
+      setSelectedUserProfile(updated);
+      return updated;
+    });
+
+    showToast({
+      type: 'verification',
+      title: 'Profile Updated ✨',
+      message: 'Your profile changes, photo, contact details, and location were saved.'
+    });
+  };
+
+  // Submit Government ID Verification
+  const submitIdVerificationDoc = (data: {
+    idType: 'Passport' | 'Driver License' | 'National ID' | 'Voter Card';
+    idNumber: string;
+    frontDocUrl?: string;
+    backDocUrl?: string;
+  }) => {
+    const docData = {
+      idType: data.idType,
+      idNumber: data.idNumber,
+      frontDocUrl: data.frontDocUrl || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=600',
+      backDocUrl: data.backDocUrl || 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=600',
+      status: 'verified' as const,
+      submittedAt: new Date().toISOString().split('T')[0]
+    };
+
+    setCurrentUser(prev => {
+      const updated = {
+        ...prev,
+        idVerificationDoc: docData,
+        verification: {
+          ...prev.verification,
+          idVerified: true,
+          idType: `${data.idType} (${data.idNumber})`,
+          verificationLevel: prev.verification.verificationLevel === 'Bronze' ? 'Gold' : 'Platinum'
+        }
+      };
+      setSelectedUserProfile(updated);
+      return updated;
+    });
+
+    showToast({
+      type: 'verification',
+      title: 'Identity Document Verified 🆔',
+      message: `Your ${data.idType} (#${data.idNumber}) was verified! ID Verified badge is now active.`
+    });
+  };
+
   // Seller Verification Upgrade
   const submitVerificationDocs = (docs: { idDoc: boolean; addressDoc: boolean; phoneOtp: boolean }) => {
     setCurrentUser(prev => ({
@@ -1456,6 +1574,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsSafetyModalOpen,
         isTourOpen,
         setIsTourOpen,
+        isAuthModalOpen,
+        setIsAuthModalOpen,
+        loginWithProvider,
+        updateUserProfile,
+        submitIdVerificationDoc,
         submitVerificationDocs,
         addReviewForSeller,
         priceDropAlertRules,

@@ -35,6 +35,22 @@ export const CURRENT_USER: UserProfile = {
   totalSales: 28,
   escrowBalance: 450.00,
   bio: 'Southern African tech & solar gear trader. EcoCash, PayShap, Airtel Money & Mobile Wallet Escrow user. Safe pickup at police lobbies.',
+  authProvider: 'google',
+  email: 'tendai.mutasa@gmail.com',
+  contactDetails: {
+    email: 'tendai.mutasa@gmail.com',
+    phone: '+263 77 123 4567',
+    secondaryPhone: '+263 71 987 6543',
+    preferredContactMethod: 'WhatsApp'
+  },
+  idVerificationDoc: {
+    idType: 'National ID',
+    idNumber: '63-209124-A-18',
+    frontDocUrl: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=600',
+    backDocUrl: 'https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&q=80&w=600',
+    status: 'verified',
+    submittedAt: '2024-03-15'
+  },
   reviews: [
     {
       id: 'rev_1',

@@ -59,6 +59,7 @@ export interface UserProfile {
     city: string;
     state: string;
     zipCode: string;
+    streetAddress?: string;
     lat: number;
     lng: number;
   };
@@ -66,6 +67,22 @@ export interface UserProfile {
   escrowBalance: number;
   bio: string;
   reviews: UserReview[];
+  authProvider?: 'google' | 'facebook' | 'email';
+  email?: string;
+  contactDetails?: {
+    email?: string;
+    phone?: string;
+    secondaryPhone?: string;
+    preferredContactMethod?: 'Email' | 'Phone' | 'WhatsApp' | 'In-App Chat';
+  };
+  idVerificationDoc?: {
+    idType: 'Passport' | 'Driver License' | 'National ID' | 'Voter Card';
+    idNumber?: string;
+    frontDocUrl?: string;
+    backDocUrl?: string;
+    status: 'unverified' | 'pending' | 'verified' | 'rejected';
+    submittedAt?: string;
+  };
 }
 
 export interface Bid {
